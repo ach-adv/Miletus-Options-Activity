@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stars &amp; Straddles: An Ionian Options Strategy Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,500;0,600;1,400&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/cob-brand.css" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Anonymous, cookieless aggregate usage counts (GoatCounter). -->
+  <script data-goatcounter="https://epzmckee.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <!-- WT COB institutional masthead (shared) -->
+  <header class="cob-brand" role="banner">
+    <div class="cob-brand__inner">
+      <img class="cob-brand__seal" src="assets/cob-seal.png" alt="West Texas A&amp;M University · Paul and Virginia Engler College of Business seal">
+      <div class="cob-brand__wordmark">
+        <span class="cob-brand__university">West Texas A&amp;M University</span>
+        <span class="cob-brand__college">Paul and Virginia Engler College of Business</span>
+      </div>
+    </div>
+    <div class="cob-brand__rule"></div>
+  </header>
+
+  <main class="wrap" id="main">
+    <header class="page-header">
+      <h1>Stars &amp; Straddles: An Ionian Options Strategy Simulator</h1>
+      <p class="epigraph">
+        &ldquo;There is the anecdote of Thales the Milesian and his financial device, which involves a principle
+        of universal application, but is attributed to him on account of his reputation for wisdom. He was
+        reproached for his poverty, which was supposed to show that philosophy was of no use. According to the
+        story, he knew by his skill in the stars while it was yet winter that there would be a great harvest of
+        olives in the coming year; so, having a little money, he gave deposits for the use of all the
+        olive-presses in Chios and Miletus, which he hired at a low price because no one bid against him. When
+        the harvest-time came, and many were wanted all at once and of a sudden, he let them out at any rate
+        which he pleased, and made a quantity of money.&rdquo;
+        <span class="epigraph-source">&mdash; Aristotle, <em>Politics</em>, I.11</span>
+      </p>
+      <p class="intro">
+        Winter in Miletus. The citizens mock Thales for being a philosopher who understands the stars
+        but not money. Thales believes the coming olive harvest may surprise the market. The Temple Bank
+        of Miletus quotes option contracts on the spring rental value of one olive press. Draw a prophecy
+        card, size up the three strategies, choose the one that best fits your prophecy, and watch the harvest
+        reveal whether your reasoning paid off.
+      </p>
+    </header>
+
+    <div class="ornament" aria-hidden="true">&#10022;</div>
+
+    <!-- SECTION 1: WELCOME / OBJECTIVES -->
+    <section class="card" id="sec-welcome">
+      <h2>Your Charge</h2>
+      <p class="small">
+        You advise Thales. You will be assigned one <strong>prophecy card</strong> &mdash; a private read
+        on how likely each harvest outcome is. Using that prophecy and the Temple Bank's quotes, you will
+        weigh three option strategies, choose one, and then watch the harvest reveal whether your reasoning
+        paid off. The number-crunching is optional &mdash; the decision is the point.
+      </p>
+      <h3>Learning objectives</h3>
+      <ul>
+        <li>Read the payoff profiles of a simple call, a bull call spread, and a straddle.</li>
+        <li>Match an option strategy to a probabilistic view of the market.</li>
+        <li>Distinguish a <strong>directional bet</strong> from a <strong>volatility bet</strong>.</li>
+        <li>Separate a good <em>decision</em> (ex ante) from a good <em>outcome</em> (ex post).</li>
+      </ul>
+      <p class="privacy-note small">
+        This page asks for no name, ID, or login, and stores nothing about you. Work only lives in this
+        browser tab; if you refresh, the activity resets. At the end you copy a short summary to paste
+        into the course discussion board yourself.
+      </p>
+      <button class="btn" id="drawBtn">Draw My Prophecy Card and Begin</button>
+    </section>
+
+    <!-- SECTION 2: PROPHECY CARD -->
+    <section class="card hidden" id="sec-prophecy">
+      <h2>Your Prophecy Card</h2>
+      <div id="prophecyCard"></div>
+    </section>
+
+    <!-- SECTION 3: QUOTE SHEET & STRATEGY DESCRIPTIONS -->
+    <section class="card hidden" id="sec-quotes">
+      <h2>The Temple Bank Quote Sheet</h2>
+      <p class="small">
+        <strong>Underlying:</strong> <em>S<sub>T</sub></em> = the spring rental value of one olive press,
+        in silver drachmas. All figures below are per press. The four possible harvest outcomes are:
+      </p>
+      <table class="data-table" id="outcomeTable">
+        <thead><tr><th>Harvest outcome</th><th>Rental value <em>S<sub>T</sub></em></th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h3>Option quotes (premiums in drachmas)</h3>
+      <table class="data-table">
+        <thead><tr><th>Strategy</th><th>Construction</th><th>Net premium</th></tr></thead>
+        <tbody>
+          <tr><td>Simple Call</td><td>Buy 1 call, K = 120</td><td>12</td></tr>
+          <tr><td>Bull Call Spread</td><td>Buy call K = 120 (pay 12), sell call K = 160 (receive 4)</td><td>8</td></tr>
+          <tr><td>Straddle</td><td>Buy call K = 120 (pay 12) + buy put K = 120 (pay 10)</td><td>22</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Payoff formulas (net of premium)</h3>
+      <ul class="formula-list">
+        <li><strong>Simple Call:</strong> max(<em>S<sub>T</sub></em> &minus; 120, 0) &minus; 12</li>
+        <li><strong>Bull Call Spread:</strong> max(<em>S<sub>T</sub></em> &minus; 120, 0) &minus; max(<em>S<sub>T</sub></em> &minus; 160, 0) &minus; 8</li>
+        <li><strong>Straddle:</strong> max(<em>S<sub>T</sub></em> &minus; 120, 0) + max(120 &minus; <em>S<sub>T</sub></em>, 0) &minus; 22</li>
+      </ul>
+      <button class="btn" id="toReason">Continue to Size Up the Strategies</button>
+    </section>
+
+    <!-- SECTION 4: SIZE UP THE STRATEGIES -->
+    <section class="card hidden" id="sec-reason">
+      <h2>Step 1 &mdash; Size Up the Three Strategies</h2>
+      <p class="small">
+        Here is how each strategy pays off across the four harvest outcomes. Study the shapes, compare them
+        against your prophecy's odds, and decide which fits your view. You do <strong>not</strong> have to
+        crunch any numbers to choose &mdash; but if you want the full computation, open the optional drill below.
+      </p>
+
+      <h3>Payoff diagrams (net of premium)</h3>
+      <p class="small">Each curve plots strategy payoff against the realized rental value <em>S<sub>T</sub></em>. Dots mark the four harvest outcomes.</p>
+      <div class="diagram-grid" id="payoffDiagrams"></div>
+
+      <h3>Payoff table (net of premium)</h3>
+      <div class="table-scroll">
+        <table class="data-table" id="payoffStaticTable">
+          <thead>
+            <tr>
+              <th>Outcome (<em>S<sub>T</sub></em>)</th>
+              <th>Simple Call</th>
+              <th>Bull Call Spread</th>
+              <th>Straddle</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <details class="math-drill" id="mathDrill">
+        <summary>Show me the math (optional practice)</summary>
+        <div class="math-drill__body">
+          <h3>Build the payoff table yourself</h3>
+          <p class="small">
+            For each harvest outcome, enter the <strong>net payoff</strong> (intrinsic value minus premium)
+            of each strategy. Negative numbers are allowed. Then check your work.
+          </p>
+          <div class="table-scroll">
+            <table class="data-table input-table" id="payoffInputTable">
+              <thead>
+                <tr>
+                  <th>Outcome (<em>S<sub>T</sub></em>)</th>
+                  <th>Simple Call</th>
+                  <th>Bull Call Spread</th>
+                  <th>Straddle</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <button class="btn" id="checkPayoff">Check Payoff Table</button>
+          <div class="feedback" id="payoffFeedback" aria-live="polite"></div>
+
+          <h3>Compute expected payoffs</h3>
+          <p class="small">
+            Using <strong>your prophecy card's probabilities</strong>, compute the expected payoff of each
+            strategy: the probability-weighted average of its payoffs across the four outcomes. Round to one
+            decimal place.
+          </p>
+          <div id="expectedProbReminder" class="small prob-reminder"></div>
+          <div class="grid-3" id="expectedInputs"></div>
+          <button class="btn" id="checkExpected">Check Expected Payoffs</button>
+          <div class="feedback" id="expectedFeedback" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <button class="btn" id="toChoice">Continue to Choose Thales's Strategy</button>
+    </section>
+
+    <!-- SECTION 6: STRATEGY CHOICE -->
+    <section class="card hidden" id="sec-choice">
+      <h2>Step 2 &mdash; Choose Thales's Strategy</h2>
+      <p class="small" id="choicePrompt">Which single strategy should Thales use, given your prophecy? Then justify it briefly.</p>
+      <div class="choice-options" id="choiceOptions" role="radiogroup" aria-labelledby="choicePrompt">
+        <label><input type="radio" name="strategy" value="call" /> Simple Call</label>
+        <label><input type="radio" name="strategy" value="spread" /> Bull Call Spread</label>
+        <label><input type="radio" name="strategy" value="straddle" /> Straddle</label>
+      </div>
+      <label class="field-label" for="justification">Your reasoning:</label>
+      <textarea id="justification" rows="4" placeholder="Why is this the best strategy under your prophecy?"></textarea>
+      <button class="btn" id="submitChoice">Submit Choice</button>
+      <div class="feedback" id="choiceFeedback" aria-live="polite"></div>
+      <button class="btn hidden" id="toReveal">Reveal the Harvest</button>
+    </section>
+
+    <!-- SECTION 5: HARVEST REVEAL & RESULTS -->
+    <section class="card hidden" id="sec-reveal">
+      <h2>Step 3 &mdash; The Harvest Reveal</h2>
+      <p class="small">The gods decide the harvest using the probabilities on your prophecy card.</p>
+      <button class="btn" id="revealBtn">Reveal the Harvest</button>
+      <div id="revealResult" role="region" aria-label="Harvest result" tabindex="-1"></div>
+      <div class="reminder-box hidden" id="revealReminder">
+        A good <em>ex ante</em> decision can lose money <em>ex post</em>. In derivatives, we evaluate the
+        quality of a strategy using the information available when the trade is chosen &mdash; not by the
+        single outcome that happened to occur.
+      </div>
+      <div class="reveal-actions hidden" id="revealActions">
+        <button class="btn btn-ghost" id="replayBtn">Try Another Prophecy</button>
+        <button class="btn" id="toReflect">Continue to Reflection</button>
+      </div>
+    </section>
+
+    <!-- SECTION 6: RESULTS & TAKEAWAYS -->
+    <section class="card hidden" id="sec-reflect">
+      <h2>Step 4 &mdash; Results &amp; Takeaways</h2>
+
+      <!-- A. Scorecard: filled by renderResultsScreen() from state.runs -->
+      <div class="final-stats-grid" id="resultsScorecard"></div>
+
+      <!-- B. Takeaways: personalized lead + universal lessons, filled by JS -->
+      <div class="takeaways" id="takeaways"></div>
+
+      <!-- C. Reflection prompt -->
+      <label class="field-label" for="reflection">
+        Which strategy best illustrates the difference between a directional bet and a volatility bet? Explain briefly.
+      </label>
+      <textarea id="reflection" rows="4" placeholder="Your reflection&hellip;"></textarea>
+
+      <!-- D. Copy / print -->
+      <div class="summary-actions">
+        <button class="btn" id="copyBtn">Copy to Discussion Board</button>
+        <button class="btn btn-ghost" id="printBtn">Print / Save as PDF</button>
+      </div>
+      <div class="copy-status" id="copyStatus" role="status" aria-live="polite"></div>
+      <pre id="summary"></pre>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <span>Stars &amp; Straddles: An Ionian Options Strategy Simulator &mdash; a teaching simulation on option strategy payoffs. Made by Eric McKee.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
